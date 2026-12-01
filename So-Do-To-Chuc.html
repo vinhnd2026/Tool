@@ -1192,7 +1192,15 @@
           cols.forEach(function (col) {
             var cw = colWidth(col);
             var colInfo = { cx: cur2 + cw / 2, childIds: col.children.map(function (c) { return c.id; }) };
-            if (col.group) colInfo.bar = { groupId: col.group.id, x: cur2, y: barY, w: cw, h: BH, cx: cur2 + cw / 2 };
+            if (col.group) {
+              /* The bar is only as wide as its name + description need
+                 (barMinW), not as wide as the whole column: it sits
+                 centred on the column, so its centre stays on the
+                 column centre and both connectors (manager -> bar and
+                 bar -> positions) keep dropping through that centre. */
+              var barW = Math.min(cw, barMinW(col.group));
+              colInfo.bar = { groupId: col.group.id, x: cur2 + (cw - barW) / 2, y: barY, w: barW, h: BH, cx: cur2 + cw / 2 };
+            }
             entry.cols.push(colInfo);
             var kw = 0;
             col.children.forEach(function (c, i) { kw += subtreeW(c) + (i ? HGAP : 0); });
